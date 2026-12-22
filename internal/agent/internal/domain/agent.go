@@ -18,6 +18,7 @@ type Agent struct {
 	DeskRoot     string                `json:"-"`
 	Project      string                `json:"-"`
 	Interactive  bool                  `json:"interactive,omitempty"`
+	Clarify      bool                  `json:"clarify,omitempty"`
 	Conversation bool                  `json:"-"`
 	Tools        []stackapi.Technology `json:"-"`
 	Sandbox      Sandbox               `json:"sandbox"`
