@@ -129,8 +129,13 @@ const Projects = (() => {
     const project = state.repo;
     api(pathContext)
       .then((data) => {
+        const names = data.files.map((file) => file.name + (file.cut ? " (cut)" : ""));
+        const cut = data.files.some((file) => file.cut);
         summary.textContent =
-          project + " · " + (data.names.length ? data.names.join(" · ") : "No context files found");
+          project +
+          " · " +
+          (names.length ? names.join(" · ") : "No context files found") +
+          (cut ? ". Agents receive only the first 8 KiB of a file marked cut. Shorten it or split it." : "");
       })
       .catch((error) => (summary.textContent = error.message));
   }
@@ -142,7 +147,7 @@ const Projects = (() => {
         esc(state.repo) +
         '</h3><label>Markdown paths, one per line<textarea name="paths" placeholder="AGENTS.md&#10;docs/contracts.md">' +
         esc((state.contextFiles || []).join("\n")) +
-        '</textarea></label><p class="muted">The lead and team read these files from this project before each run. Leave blank to discover AGENTS.md, CLAUDE.md, docs/project.md, docs/plan.md, docs/architecture.md, .openet/context.md, CONTEXT.md and README.md. Up to eight files, first 8 KiB of each. Keep credentials out of context.</p>' +
+        '</textarea></label><p class="muted">The lead and team read these files from this project before each run. Leave blank to discover AGENTS.md, CLAUDE.md, docs/project.md, docs/plan.md, docs/architecture.md, .openet/context.md, CONTEXT.md and README.md. Up to eight files, first 8 KiB of each. A longer file is cut and marked. Keep credentials out of context.</p>' +
         (state.demo ? '<p class="minor">Demo paths are illustrative. No files are read.</p>' : ""),
       "Save context",
     );
