@@ -136,6 +136,12 @@ type RouteView struct {
 	Work []string `json:"work"`
 }
 
+type ContextFile struct {
+	Name  string `json:"name"`
+	Bytes int64  `json:"bytes"`
+	Cut   bool   `json:"cut"`
+}
+
 type OfficeSettings struct {
 	Revision     string             `json:"revision"`
 	Instructions string             `json:"instructions,omitempty"`
