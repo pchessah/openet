@@ -8,6 +8,8 @@ const (
 	argumentMain                    = "main"
 	argumentUserEmailTestExampleCom = "user.email=test@example.com"
 	argumentUserNameTest            = "user.name=Test"
+	clarifyMarker                   = "Clarify round."
+	clarifyReply                    = `{"understanding":"A form","questions":[{"question":"Which colour?","why":"It sets the theme","options":[{"label":"Blue","reason":"It is the brand colour"},{"label":"Red"}]}]}`
 	codexName                       = "codex"
 	enabledSetting                  = "1"
 	eventItemCompleted              = "item.completed"
@@ -32,7 +34,9 @@ const (
 	keyResult                       = "result"
 	keyText                         = "text"
 	keyType                         = "type"
+	lateQuestionMarker              = "late-question"
 	notesFile                       = "notes.txt"
+	plainQuestionMarker             = "plain-question"
 	privateDirectoryMode            = 0700
 	privateExecutableMode           = 0700
 	privateFileMode                 = 0600
