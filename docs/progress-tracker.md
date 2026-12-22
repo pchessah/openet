@@ -50,6 +50,7 @@ Newest first. Max 15.
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-22 | Context files over 8 KiB are reported as cut to the agent and in Projects | none |
 | 2026-12-22 | Agents keep every earlier answer and review comment on a task | none |
 | 2026-12-22 | Office-wide instructions for every agent and an office-wide review workflow | none |
 | 2026-12-22 | Office-wide stack entries, including MCP definitions, inherited by every project's agents | none |
