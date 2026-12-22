@@ -50,6 +50,7 @@ Newest first. Max 15.
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-22 | Add a ready-made tech team of 14 agents to any project in one step | none |
 | 2026-12-22 | Clarify first: an agent asks with recommendations and cannot edit until the owner answers | none |
 | 2026-12-22 | Context files over 8 KiB are reported as cut to the agent and in Projects | none |
 | 2026-12-22 | Agents keep every earlier answer and review comment on a task | none |
@@ -64,4 +65,3 @@ Newest first. Max 15.
 | 2026-12-19 | Providers, reviewers, environments, speech engines, manifests and actions are catalog entries | none |
 | 2026-12-19 | Workspace is split into project, planning, handoff, tasks, conversation, reviewflow, workspace | none |
 | 2026-12-19 | No single-character names in Go, JavaScript or Python; only functions carry docstrings | none |
-| 2026-12-19 | Slow adapter and publish replies arrive, Windows shims keep empty arguments, stale worktrees are removed | none |
