@@ -79,6 +79,7 @@ var actions = map[string]action{
 	"revise":       {run: reviseTask, waitsForReview: true},
 	"brand":        {run: setBrand},
 	"agent":        {run: saveAgent},
+	"team-add":     {run: addTeam},
 	"remove":       {run: removeAgent},
 	"pause":        {run: togglePause},
 	"task":         {run: queueTask},
@@ -308,6 +309,8 @@ func setBrand(asked request) (outcome, error) {
 	return outcome{}, errors.New("choose office or project branding")
 }
 
+var errUnavailableAdapter = errors.New("unavailable adapter")
+
 func adapterAvailable(project *projectapi.Project, id, kind string) bool {
 	return !extensionapi.IDPattern.MatchString(id) || project.Env.Extensions[id].Kind == kind
 }
@@ -315,7 +318,7 @@ func adapterAvailable(project *projectapi.Project, id, kind string) bool {
 func saveAgent(asked request) (outcome, error) {
 	project, profile := asked.project, asked.command.Profile
 	if !adapterAvailable(project, profile.Provider, providerAdapter) || !adapterAvailable(project, profile.Sandbox.Mode, runtimeAdapter) {
-		return outcome{}, errors.New("unavailable adapter")
+		return outcome{}, errUnavailableAdapter
 	}
 	id, err := project.Edit(profile, false)
 	if err != nil {
@@ -323,6 +326,19 @@ func saveAgent(asked request) (outcome, error) {
 	}
 	project.RosterID = shared.Nonce()
 	return outcome{id: id}, nil
+}
+
+func addTeam(asked request) (outcome, error) {
+	project, base := asked.project, asked.command.Profile
+	if !adapterAvailable(project, base.Provider, providerAdapter) || !adapterAvailable(project, base.Sandbox.Mode, runtimeAdapter) {
+		return outcome{}, errUnavailableAdapter
+	}
+	added, err := project.AddTeam(asked.command.Targets, base)
+	if err != nil {
+		return outcome{}, err
+	}
+	project.RosterID = shared.Nonce()
+	return outcome{id: added}, nil
 }
 
 func removeAgent(asked request) (outcome, error) {
