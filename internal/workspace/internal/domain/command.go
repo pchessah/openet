@@ -31,4 +31,5 @@ type Command struct {
 	Profile     agentapi.Agent `json:"profile"`
 	Body        string         `json:"body"`
 	Assignments []int          `json:"assignments"`
+	Answers     []string       `json:"answers"`
 }
