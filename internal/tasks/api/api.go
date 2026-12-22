@@ -4,5 +4,6 @@ import (
 	"github.com/meltus-bwire/openet/internal/tasks/internal/service"
 )
 
+var Answer = service.Answer
 var Dispatch = service.Dispatch
 var Live = service.Live
