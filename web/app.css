@@ -980,6 +980,17 @@ label {
   gap: 9px;
   cursor: pointer;
 }
+.content .team-members {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  max-height: 40dvh;
+  overflow: auto;
+}
+.content .team-members .check {
+  align-items: flex-start;
+  line-height: 1.45;
+}
 .content .question {
   display: flex;
   flex-direction: column;
