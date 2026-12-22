@@ -30,7 +30,7 @@ func ResumeTask(project *projectapi.Project, task *projectapi.Task, note string)
 	next := project.Add(task.Assignment)
 	next.Previous = task.ID
 	next.Route = task.Route
-	next.Resumes = task.Resumes + 1
+	next.Resumes = task.Resumes
 	next.Corrected = task.Corrected
 	task.Next = next.ID
 	task.Feedback = note
@@ -78,7 +78,8 @@ func ResolveDependencies(project *projectapi.Project) {
 		if len(handoff.Updates) > 0 {
 			note += "\nLatest update: " + handoff.Updates[len(handoff.Updates)-1]
 		}
-		if _, err := ResumeTask(project, task, shared.Limit(note, maximumNoteBytes)); err == nil {
+		if next, err := ResumeTask(project, task, shared.Limit(note, maximumNoteBytes)); err == nil {
+			project.Task(next).Resumes++
 			if project.Save() != nil {
 				return
 			}
