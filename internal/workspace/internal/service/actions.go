@@ -17,6 +17,7 @@ import (
 	reviewflowapi "github.com/meltus-bwire/openet/internal/reviewflow/api"
 	"github.com/meltus-bwire/openet/internal/shared"
 	stackapi "github.com/meltus-bwire/openet/internal/stack/api"
+	tasksapi "github.com/meltus-bwire/openet/internal/tasks/api"
 	"github.com/meltus-bwire/openet/internal/workspace/internal/domain"
 )
 
@@ -65,6 +66,7 @@ var actions = map[string]action{
 	"end-talk":     {run: endConversation},
 	"phase":        {run: startPhase},
 	"resume-task":  {run: resumeTask},
+	"answer":       {run: answerQuestions},
 	"automation":   {run: setAutomation},
 	"review-cli":   {run: startLocalReview},
 	"stop-review":  {run: stopLocalReview},
@@ -196,6 +198,11 @@ func startPhase(asked request) (outcome, error) {
 
 func resumeTask(asked request) (outcome, error) {
 	id, err := handoffapi.ResumeTask(asked.project, asked.project.Task(asked.key), asked.command.Body)
+	return outcome{id: id}, err
+}
+
+func answerQuestions(asked request) (outcome, error) {
+	id, err := tasksapi.Answer(asked.project, asked.project.Task(asked.key), asked.command.Answers)
 	return outcome{id: id}, err
 }
 
@@ -387,6 +394,7 @@ func retryTask(asked request) (outcome, error) {
 	replacement.Route = task.Route
 	replacement.Resumes = task.Resumes
 	replacement.Corrected = task.Corrected
+	replacement.Clarified = task.Clarified
 	task.Next = replacement.ID
 	return outcome{id: replacement.ID}, nil
 }
