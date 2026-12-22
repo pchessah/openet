@@ -6,11 +6,14 @@ import (
 )
 
 type Assignment = domain.Assignment
+type Clarification = domain.Clarification
 type ContextFile = domain.ContextFile
 type Conversation = domain.Conversation
 type Handoff = domain.Handoff
 type Message = domain.Message
 type ProjectSummary = domain.ProjectSummary
+type Option = domain.Option
+type Question = domain.Question
 type RouteView = domain.RouteView
 type State = domain.State
 type Task = domain.Task
