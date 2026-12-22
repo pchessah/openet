@@ -64,14 +64,15 @@ func StackView(project *projectapi.Project) map[string]any {
 	return map[string]any{keyRevision: project.StackRevision, keyEntries: project.Stack, keyOffice: project.OfficeStack}
 }
 
-// ContextNames lists the context files of a project that are sent to providers.
+// ContextFiles lists the context files of a project that are sent to providers.
 // @param project the project
-// @returns the file names, and an error when a configured path is invalid.
-func ContextNames(project *projectapi.Project) ([]string, error) {
+// @returns the files with their size and whether they are cut, and an error when a
+// configured path is invalid.
+func ContextFiles(project *projectapi.Project) ([]projectapi.ContextFile, error) {
 	project.Mu.Lock()
 	defer project.Mu.Unlock()
-	_, names, err := project.ContextDocs(project.ContextFiles)
-	return names, err
+	_, files, err := project.ContextDocs(project.ContextFiles)
+	return files, err
 }
 
 // TaskDetails loads a task together with its log, diff and result.
