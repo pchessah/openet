@@ -13,15 +13,32 @@ import (
 	"github.com/meltus-bwire/openet/internal/shared"
 )
 
-// ResumeTask continues a blocked task as a new queued task with the same assignment,
-// linking the two and discarding the old worktree.
+// ResumeTask continues a blocked task with an update. A task that waits for answers to its
+// questions is refused.
 // @param project the project that owns the task
 // @param task the blocked task
 // @param note the update that unblocks the task
 // @returns the ID of the new task, or an error when the task is not blocked, was already
 // continued, or the note or assignment is invalid.
 func ResumeTask(project *projectapi.Project, task *projectapi.Task, note string) (string, error) {
-	if task == nil || task.State != projectapi.StateBlocked || task.Next != "" || !shared.Valid(note, maximumNoteCharacters) {
+	if task != nil && len(task.Questions) > 0 {
+		return "", errors.New("answer the agent's questions to continue this task")
+	}
+	if !shared.Valid(note, maximumNoteCharacters) {
+		return "", errors.New("select a blocked task and provide an update")
+	}
+	return ContinueTask(project, task, note)
+}
+
+// ContinueTask replaces a blocked task with a new queued task for the same assignment that
+// carries a note to the agent, discarding the old worktree.
+// @param project the project that owns the task
+// @param task the blocked task
+// @param note the checked text the agent receives
+// @returns the ID of the new task, or an error when the task is not blocked, was already
+// continued, or the assignment is invalid.
+func ContinueTask(project *projectapi.Project, task *projectapi.Task, note string) (string, error) {
+	if task == nil || task.State != projectapi.StateBlocked || task.Next != "" {
 		return "", errors.New("select a blocked task and provide an update")
 	}
 	if err := project.Verify(task.Assignment); err != nil {
@@ -32,6 +49,7 @@ func ResumeTask(project *projectapi.Project, task *projectapi.Task, note string)
 	next.Route = task.Route
 	next.Resumes = task.Resumes
 	next.Corrected = task.Corrected
+	next.Clarified = task.Clarified
 	task.Next = next.ID
 	task.Feedback = note
 	task.State = projectapi.StateContinued
