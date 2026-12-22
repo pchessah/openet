@@ -27,6 +27,7 @@ func execute(project *projectapi.Project, ctx context.Context, agent agentapi.Ag
 	}
 	var result, diff, commit string
 	var err error
+	clarifying := needsClarifying(agent, task)
 	if project.Simulated {
 		for _, line := range []string{"Preparing simulated workspace…", "Reading assignment…", "Simulating work…", "Preparing review…"} {
 			record(line)
@@ -35,7 +36,9 @@ func execute(project *projectapi.Project, ctx context.Context, agent agentapi.Ag
 			}
 		}
 		result = "Simulation completed. No files changed."
-		if agent.Access == agentapi.AccessEdit {
+		if clarifying {
+			result = sampleQuestions
+		} else if agent.Access == agentapi.AccessEdit {
 			diff = projectapi.SampleDiff(task)
 		}
 	} else {
@@ -58,10 +61,18 @@ func execute(project *projectapi.Project, ctx context.Context, agent agentapi.Ag
 		project.Say(agent.ID, task.ID+" needs attention. Check the run log.").Task = task.ID
 		return
 	}
-	handoffapi.WorkerRequest(project, agent, task, result)
 	task.Result = result
 	task.Diff = diff
 	task.Commit = commit
+	if clarifying {
+		askOwner(project, task, clarificationOrText(result))
+		return
+	}
+	if raw, asked := questionLine(result); asked && agent.Clarify {
+		askOwner(project, task, clarificationOrText(raw))
+		return
+	}
+	handoffapi.WorkerRequest(project, agent, task, result)
 	if task.Need != "" {
 		task.State = projectapi.StateBlocked
 		project.Event(agent.ID, "Blocked · "+task.ID+" · "+task.Need)
@@ -101,7 +112,8 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 	name := strings.ToLower(task.ID) + "-" + shared.Nonce()[:worktreeIDLength]
 	branch := branchPrefix + name
 	folder := filepath.Join(project.Folder, folderTrees, name)
-	write := agent.Access == agentapi.AccessEdit
+	clarifying := needsClarifying(agent, task)
+	write := agent.Access == agentapi.AccessEdit && !clarifying
 	project.Mu.Lock()
 	task.Base = base
 	task.Folder = folder
@@ -135,6 +147,9 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 	if problem != nil {
 		return fail(problem)
 	}
+	if clarifying {
+		return clarify(project, ctx, agent, folder, doc+projectapi.Identity(agent), "\n"+task.Title+"\n"+task.Details+feedback, record)
+	}
 	project.Mu.Lock()
 	route := handoffapi.RoutingPrompt(project) + "\nIf blocked on a human action such as account setup, finish with one line OPENET_ACTION followed by the exact steps needed. Never ask for secret values.\n"
 	route += handoffapi.Followup(project, agent.ID)
@@ -142,6 +157,9 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 		route += "\nFor this dependency, include OPENET_REPLY followed by one short plain-text line summarizing the interface or blockers to relay back through the leads. No secrets or raw file contents.\n"
 	}
 	project.Mu.Unlock()
+	if agent.Clarify {
+		route += questionRule
+	}
 	answer, err := project.Env.Runner.Run(ctx, agent, folder, doc+projectapi.Identity(agent)+rule+route+"\n"+task.Title+"\n"+task.Details+feedback, write, record)
 	if err != nil {
 		return fail(err)
@@ -178,4 +196,21 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 	}
 	diff, err := shared.Git(folder, argumentDiff, flagNoExtDiff, flagNoTextconv, base, argumentHEAD, "--")
 	return answer, diff, commit, err
+}
+
+func clarify(project *projectapi.Project, ctx context.Context, agent agentapi.Agent, folder, opening, assignment string, record func(string)) (string, string, string, error) {
+	project.Mu.Lock()
+	updates := handoffapi.Followup(project, agent.ID)
+	project.Mu.Unlock()
+	record("Reading the task and preparing questions…")
+	prompt := opening + clarifyRule + updates + assignment
+	answer, err := project.Env.Runner.Run(ctx, agent, folder, prompt, false, record)
+	if err != nil {
+		return "", "", "", err
+	}
+	if _, problem := parseClarification(answer); problem != nil {
+		record("The questions were not usable, asking the agent once more…")
+		answer, err = project.Env.Runner.Run(ctx, agent, folder, prompt+"\nYour last reply could not be used: "+problem.Error()+". Respond with JSON only.", false, record)
+	}
+	return answer, "", "", err
 }
