@@ -50,6 +50,7 @@ Newest first. Max 15.
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-22 | Agents keep every earlier answer and review comment on a task | none |
 | 2026-12-22 | Office-wide instructions for every agent and an office-wide review workflow | none |
 | 2026-12-22 | Office-wide stack entries, including MCP definitions, inherited by every project's agents | none |
 | 2026-12-22 | Optional review loop: trusted pull request feedback sends the task back to its agent, up to three rounds | none |
