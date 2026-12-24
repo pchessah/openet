@@ -28,6 +28,9 @@ func execute(project *projectapi.Project, ctx context.Context, agent agentapi.Ag
 	var result, diff, commit string
 	var err error
 	clarifying := needsClarifying(agent, task)
+	if clarifying && informationMissing(project, task) {
+		return
+	}
 	if project.Simulated {
 		for _, line := range []string{"Preparing simulated workspace…", "Reading assignment…", "Simulating work…", "Preparing review…"} {
 			record(line)
@@ -98,9 +101,9 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 		project.Mu.Lock()
 		prev := project.Task(task.Previous)
 		if prev != nil {
-			if prev.Commit != "" {
-				start = prev.Commit
-				base = prev.Base
+			if saved := lastCommitted(project, prev); saved != nil {
+				start = saved.Commit
+				base = saved.Base
 			}
 			feedback = history(project, task)
 		}
@@ -148,7 +151,7 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 		return fail(problem)
 	}
 	if clarifying {
-		return clarify(project, ctx, agent, folder, doc+projectapi.Identity(agent), "\n"+task.Title+"\n"+task.Details+feedback, record)
+		return clarify(project, ctx, agent, folder, doc+projectapi.Identity(agent), assignmentText(task)+feedback, record)
 	}
 	project.Mu.Lock()
 	route := handoffapi.RoutingPrompt(project) + "\nIf blocked on a human action such as account setup, finish with one line OPENET_ACTION followed by the exact steps needed. Never ask for secret values.\n"
@@ -160,7 +163,7 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 	if agent.Clarify {
 		route += questionRule
 	}
-	answer, err := project.Env.Runner.Run(ctx, agent, folder, doc+projectapi.Identity(agent)+rule+route+"\n"+task.Title+"\n"+task.Details+feedback, write, record)
+	answer, err := project.Env.Runner.Run(ctx, agent, folder, doc+projectapi.Identity(agent)+rule+route+assignmentText(task)+feedback, write, record)
 	if err != nil {
 		return fail(err)
 	}
@@ -196,6 +199,46 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 	}
 	diff, err := shared.Git(folder, argumentDiff, flagNoExtDiff, flagNoTextconv, base, argumentHEAD, "--")
 	return answer, diff, commit, err
+}
+
+func assignmentText(task *projectapi.Task) string {
+	text := "\n" + task.Title + "\n" + task.Details
+	if task.Request != "" {
+		text += requestHeading + task.Request
+	}
+	return text
+}
+
+func informationMissing(project *projectapi.Project, task *projectapi.Task) bool {
+	project.Mu.Lock()
+	defer project.Mu.Unlock()
+	information, err := project.Information()
+	problem := information.Problem()
+	if err != nil {
+		problem = err.Error()
+	}
+	if problem == "" || task.State == projectapi.StateCanceled {
+		return false
+	}
+	task.Need = problem
+	task.State = projectapi.StateBlocked
+	project.Event(task.Agent, "Blocked · "+task.ID+" · "+task.Need)
+	project.Say(task.Agent, "I need the project information before I start. "+task.Need).Task = task.ID
+	handoffapi.ReportTask(project, task)
+	project.Archive(task)
+	return true
+}
+
+func lastCommitted(project *projectapi.Project, task *projectapi.Task) *projectapi.Task {
+	seen := map[string]bool{}
+	for task != nil && task.Commit == "" && !seen[task.ID] {
+		seen[task.ID] = true
+		task = project.Task(task.Previous)
+	}
+	if task == nil || task.Commit == "" {
+		return nil
+	}
+	return task
 }
 
 func clarify(project *projectapi.Project, ctx context.Context, agent agentapi.Agent, folder, opening, assignment string, record func(string)) (string, string, string, error) {
