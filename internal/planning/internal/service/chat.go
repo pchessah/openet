@@ -34,7 +34,11 @@ func Prompt(project *projectapi.Project, agent agentapi.Agent, body string) (str
 		if message.Room != "" {
 			continue
 		}
-		recent = append(recent, fmt.Sprintf("%d: %s", message.Agent, shared.Limit(message.Body, maximumPromptMessageBytes)))
+		limit := maximumPromptMessageBytes
+		if message.Agent == agent.ID || message.Agent == 0 && message.To == agent.ID {
+			limit = maximumOwnMessageBytes
+		}
+		recent = append(recent, fmt.Sprintf("%d: %s", message.Agent, shared.Limit(message.Body, limit)))
 	}
 	recent = recent[max(0, len(recent)-recentMessagesInPrompt):]
 	for _, task := range project.Tasks[max(0, len(project.Tasks)-recentTasksInPrompt):] {
