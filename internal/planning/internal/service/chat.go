@@ -163,6 +163,9 @@ func Chat(project *projectapi.Project, ctx context.Context, agent agentapi.Agent
 		message.Model = project.Env.Dialogue.Name()
 	}
 	message.Plan = plan
+	if len(plan) > 0 {
+		message.Request = ownerRequest(project, message)
+	}
 	Delegate(project, message)
 	project.Event(agent.ID, "Replied in team chat")
 }
