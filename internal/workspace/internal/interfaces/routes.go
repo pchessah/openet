@@ -120,12 +120,12 @@ func (endpoints endpoints) stack(writer http.ResponseWriter, request *http.Reque
 }
 
 func (endpoints endpoints) context(writer http.ResponseWriter, request *http.Request) {
-	names, err := service.ContextNames(ProjectOf(request))
+	files, err := service.ContextFiles(ProjectOf(request))
 	if err != nil {
 		shared.Reply(writer, http.StatusBadRequest, err)
 		return
 	}
-	shared.Reply(writer, http.StatusOK, map[string]any{keyNames: names})
+	shared.Reply(writer, http.StatusOK, map[string]any{keyFiles: files})
 }
 
 func (endpoints endpoints) task(writer http.ResponseWriter, request *http.Request) {

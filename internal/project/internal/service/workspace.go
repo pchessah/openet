@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	agentapi "github.com/meltus-bwire/openet/internal/agent/api"
+	"github.com/meltus-bwire/openet/internal/project/internal/domain"
 	"github.com/meltus-bwire/openet/internal/shared"
 )
 
@@ -131,10 +132,10 @@ func (project *Project) BusyCount() int {
 // ContextDocs reads project-relative Markdown files into one context text, falling back
 // to the default context files that exist when none are named.
 // @param files the Markdown paths relative to the repository, or empty for the defaults
-// @returns the combined text, the names of the files included, and an error when there
-// are too many files or a path is not local Markdown, leaves the project or cannot be
-// read.
-func (project *Project) ContextDocs(files []string) (string, []string, error) {
+// @returns the combined text, where a file over the size limit ends in a notice, the files
+// included, and an error when there are too many files or a path is not local Markdown,
+// leaves the project or cannot be read.
+func (project *Project) ContextDocs(files []string) (string, []domain.ContextFile, error) {
 	defaults := len(files) == 0
 	if defaults {
 		files = []string{argumentAGENTSMd, argumentCLAUDEMd, argumentDocsProjectMd, argumentDocsPlanMd, argumentDocsArchitectureMd, ".openet/context.md", argumentCONTEXTMd, argumentREADMEMd}
@@ -143,14 +144,14 @@ func (project *Project) ContextDocs(files []string) (string, []string, error) {
 		return "", nil, errors.New("choose up to eight context files")
 	}
 	var doc strings.Builder
-	names := []string{}
+	included := []domain.ContextFile{}
 	for _, name := range files {
 		name = strings.TrimSpace(name)
 		if !filepath.IsLocal(name) || !strings.EqualFold(filepath.Ext(name), ".md") || len(name) > maximumNameLength {
 			return "", nil, errors.New("use project-relative Markdown paths")
 		}
 		if project.Simulated {
-			names = append(names, name)
+			included = append(included, domain.ContextFile{Name: name})
 			continue
 		}
 		path, err := filepath.EvalSymlinks(filepath.Join(project.Root, name))
@@ -168,7 +169,8 @@ func (project *Project) ContextDocs(files []string) (string, []string, error) {
 		if err != nil || !stat.Mode().IsRegular() {
 			return "", nil, fmt.Errorf("invalid context file %s", name)
 		}
-		names = append(names, name)
+		cut := stat.Size() > maximumContextFileBytes
+		included = append(included, domain.ContextFile{Name: name, Bytes: stat.Size(), Cut: cut})
 		file, failure := os.Open(path)
 		if failure != nil {
 			return "", nil, failure
@@ -179,8 +181,11 @@ func (project *Project) ContextDocs(files []string) (string, []string, error) {
 			return "", nil, failure
 		}
 		fmt.Fprintf(&doc, "\n--- %s ---\n%s\n", name, strings.ToValidUTF8(string(data), ""))
+		if cut {
+			fmt.Fprintf(&doc, "[%s is cut here. You have the first %d of %d bytes. Read the rest from the file if you can, otherwise say that you did not see it.]\n", name, maximumContextFileBytes, stat.Size())
+		}
 	}
-	return doc.String(), names, nil
+	return doc.String(), included, nil
 }
 
 func (project *Project) contextPrompt() (string, error) {

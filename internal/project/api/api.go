@@ -6,6 +6,7 @@ import (
 )
 
 type Assignment = domain.Assignment
+type ContextFile = domain.ContextFile
 type Conversation = domain.Conversation
 type Handoff = domain.Handoff
 type Message = domain.Message
