@@ -40,6 +40,7 @@ const (
 	fileProjectDb                 = "project.db"
 	fileStateJson                 = "state.json"
 	firstMessageAgeMilliseconds   = 190000
+	firstNameSuffix               = 2
 	firstTaskNumber               = 101
 	flagAbbrevRef                 = "--abbrev-ref"
 	flagC                         = "-c"

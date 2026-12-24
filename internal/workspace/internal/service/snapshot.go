@@ -105,6 +105,7 @@ func snapshot(project *projectapi.Project, download bool, knownBrand, knownRoste
 	response[keyCatalog] = providerCatalog()
 	response[keyReviewers] = reviewerCatalog()
 	response[keyEnvironments] = environmentapi.All()
+	response[keyTechTeam] = project.TechTeam()
 	response[keyStackRevision] = project.StackRevision
 	response[keyStackSize] = len(project.Stack)
 	response[keyConversation] = project.Talk

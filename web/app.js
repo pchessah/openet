@@ -306,8 +306,9 @@ function render() {
     queryElement("#agents").innerHTML =
       '<div class="welcome">' +
       icon(nameTeam) +
-      "<h3>Build your team</h3><p>Create your first coding agent. They’ll lead the team until you choose another lead.</p>" +
-      action(keyAdd, icon(namePlus) + "Create agent", cssPrimary) +
+      "<h3>Build your team</h3><p>Add the ready-made tech team, or create your own agents. The first agent leads until you choose another lead.</p>" +
+      action(keyTechTeam, icon(nameTeam) + "Add the tech team", cssPrimary) +
+      action(keyAdd, icon(namePlus) + "Create agent") +
       "</div>";
     queryElement("#messages").innerHTML = empty("Create a lead agent to start planning here.");
     queryElement("#queue").innerHTML = empty("Assigned work will appear here.");
@@ -946,6 +947,7 @@ function projectInfo(settings = false) {
       ' concurrent jobs · one per agent. Pausing lets active jobs finish.</p></div><div class="wrap">' +
       action(keyPause, state.paused ? "Resume queue" : "Pause queue") +
       action(keyAdd, "Add agent") +
+      action(keyTechTeam, "Add the tech team") +
       "</div>",
   );
   Speech.settings();
@@ -1027,6 +1029,9 @@ document.addEventListener(eventClick, async (event) => {
       break;
     case keyOfficeRules:
       Team.office();
+      break;
+    case keyTechTeam:
+      Team.techTeam();
       break;
     case keyAutomation:
       Team.settings();

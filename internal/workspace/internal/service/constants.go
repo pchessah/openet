@@ -59,6 +59,7 @@ const (
 	keyTalkRemaining = "talkRemaining"
 	keyTask          = "task"
 	keyTasks         = "tasks"
+	keyTechTeam      = "techTeam"
 	keyTime          = "time"
 	keyTitle         = "title"
 	keyVersion       = "version"

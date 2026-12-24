@@ -365,5 +365,59 @@ const Team = (() => {
     seen = state.messages.length;
     if (queue.length && !timer) play();
   }
-  return { chat, settings, office, phase, resume, questions, automatic, receive, clear };
+  function techTeam() {
+    modal();
+    const members = state.techTeam || [];
+    const open = members.filter((member) => !member.present);
+    if (!open.length) {
+      show("Tech team", "<p>Every tech team role is already in this project.</p>" + action(keyClose, "Close"));
+      return;
+    }
+    const provider = ((state.catalog || []).find((definition) => state.demo || state.providers[definition.id]) || (state.catalog || [])[0] || {}).id;
+    form(
+      "Add the tech team",
+      nameTechTeamForm,
+      "<h3>" +
+        esc(state.repo) +
+        '</h3><p class="muted">Choose who joins this project. Agents you already have stay as they are. New agents ask you questions, each with a recommendation, before they work.</p><fieldset class="team-members"><legend>Agents · ' +
+        open.length +
+        " to choose from</legend>" +
+        members.map(memberField).join("") +
+        '</fieldset><h4>Settings for the new agents</h4><div class="row"><label>Provider' +
+        field(nameProvider, providers, provider) +
+        '</label><label>Model ID<input name="model" maxlength="100" placeholder="Provider default"></label></div><input type="hidden" name="access" value="edit">' +
+        Isolation.fields({}) +
+        '<p class="muted">You can change any agent later in its profile.</p>',
+      "Add to project",
+    );
+    const formElement = queryElement("#" + nameTechTeamForm);
+    Isolation.bind(formElement, {});
+    submit(nameTechTeamForm, async (fields) => {
+      const base = Object.fromEntries(fields);
+      const result = await mutate({
+        action: actionTeamAdd,
+        targets: fields.getAll(fieldMember),
+        profile: { provider: base.provider, model: base.model.trim(), sandbox: Isolation.read(base) },
+      });
+      if (result) toast(result.id.length === 1 ? "1 agent joined the project." : result.id.length + " agents joined the project.");
+    });
+  }
+  function memberField(member) {
+    return (
+      '<label class="check"><input type="checkbox" name="member" value="' +
+      esc(member.id) +
+      '" ' +
+      (member.present ? memberDisabled : memberChecked) +
+      "><span><b>" +
+      esc(member.role) +
+      "</b> · " +
+      esc(member.name) +
+      ' <small class="minor">' +
+      (member.present ? "Already in this project" : member.access === accessRead ? "Read only" : "Edit worktree") +
+      "</small><br>" +
+      esc(member.purpose) +
+      "</span></label>"
+    );
+  }
+  return { chat, settings, office, phase, resume, questions, techTeam, automatic, receive, clear };
 })();
