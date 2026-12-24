@@ -6,12 +6,14 @@ import (
 )
 
 type Assignment = domain.Assignment
+type Brief = domain.Brief
 type Clarification = domain.Clarification
 type ContextFile = domain.ContextFile
 type Conversation = domain.Conversation
 type Handoff = domain.Handoff
 type Information = domain.Information
 type Message = domain.Message
+type Spec = domain.Spec
 type ProjectSummary = domain.ProjectSummary
 type Option = domain.Option
 type Question = domain.Question
@@ -48,4 +50,5 @@ const (
 	HandoffAnswered = domain.HandoffAnswered
 	HandoffProposed = domain.HandoffProposed
 	HandoffError    = domain.HandoffError
+	OfficeCTOID     = domain.OfficeCTOID
 )

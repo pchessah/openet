@@ -25,8 +25,9 @@ func TestOwnerRequestKeepsTheConversationWithTheLead(test *testing.T) {
 	if text := ownerRequest(project, plan); text != expected {
 		test.Fatalf("%q", text)
 	}
-	project.Messages[0].Body = strings.Repeat("a", maximumOwnerMessageBytes)
-	project.Messages[5].Body = strings.Repeat("b", maximumOwnerMessageBytes)
+	project.Messages[0].Body = strings.Repeat("a", maximumOwnMessageBytes)
+	project.Messages[2].Body = strings.Repeat("c", maximumOwnMessageBytes)
+	project.Messages[5].Body = strings.Repeat("b", maximumOwnMessageBytes)
 	text := ownerRequest(project, plan)
 	if !strings.HasPrefix(text, "[1 earlier entries left out]\n") && !strings.HasPrefix(text, "[2 earlier entries left out]\n") || !strings.HasSuffix(text, "Owner: Next step\n") || len(text) > maximumRequestBytes+maximumTitleCharacters {
 		test.Fatal("a long conversation was not limited to its latest part", len(text))

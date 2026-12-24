@@ -18,9 +18,9 @@ func ownerRequest(project *projectapi.Project, plan *projectapi.Message) string 
 			continue
 		}
 		if message.Agent == 0 && message.To == plan.Agent {
-			entries = append(entries, "Owner: "+shared.Limit(message.Body, maximumOwnerMessageBytes)+"\n")
+			entries = append(entries, "Owner: "+shared.Limit(message.Body, maximumOwnMessageBytes)+"\n")
 		} else if message.Agent == plan.Agent && len(entries) > 0 {
-			entries = append(entries, "Lead: "+shared.Limit(message.Body, maximumPromptMessageBytes)+"\n")
+			entries = append(entries, "Lead: "+shared.Limit(message.Body, maximumOwnMessageBytes)+"\n")
 			if message.Decision == decisionAccept {
 				entries = append(entries, acceptedPlanNote)
 			}

@@ -2,6 +2,7 @@ package service
 
 const (
 	maximumOfficeInstructions     = 4000
+	officeCTODesk                 = 1
 	officeInstructionsHeading     = "Instructions for every agent in this office:\n"
 	officeSettingsFile            = "office-settings.json"
 	actionStackRemove             = "stack-remove"
@@ -67,7 +68,7 @@ const (
 	maximumFilesLength            = 8
 	maximumInstructionsBytes      = 260
 	maximumNameLength             = 256
-	maximumRequestCharacters      = 10000
+	maximumRequestCharacters      = 20000
 	maximumPathCharacters         = 2048
 	maximumStackContextKibibytes  = 96
 	maximumText                   = 85

@@ -34,7 +34,11 @@ func Prompt(project *projectapi.Project, agent agentapi.Agent, body string) (str
 		if message.Room != "" {
 			continue
 		}
-		recent = append(recent, fmt.Sprintf("%d: %s", message.Agent, shared.Limit(message.Body, maximumPromptMessageBytes)))
+		limit := maximumPromptMessageBytes
+		if message.Agent == agent.ID || message.Agent == 0 && message.To == agent.ID {
+			limit = maximumOwnMessageBytes
+		}
+		recent = append(recent, fmt.Sprintf("%d: %s", message.Agent, shared.Limit(message.Body, limit)))
 	}
 	recent = recent[max(0, len(recent)-recentMessagesInPrompt):]
 	for _, task := range project.Tasks[max(0, len(project.Tasks)-recentTasksInPrompt):] {
@@ -47,24 +51,37 @@ func Prompt(project *projectapi.Project, agent agentapi.Agent, body string) (str
 		if agent.Clarify {
 			text += clarifyBeforePlanning
 		}
+		if Specifies(project) {
+			text += specRequest
+		}
 	}
 	return text + "\nUser message:\n" + body, ids
 }
 
-// ParsePlan reads a lead's JSON reply into an answer and proposed assignments, accepting
-// it only when every assignment targets an allowed agent and is valid.
+// Specifies reports whether the lead of a project writes a technical spec with a plan.
+// @param project the project whose workflow is read
+// @returns true when the workflow publishes technical specs to GitHub.
+func Specifies(project *projectapi.Project) bool {
+	return project.Workflow.PlanSpecs && project.Workflow.Github
+}
+
+// ParsePlan reads a lead's JSON reply into an answer, proposed assignments and a technical
+// spec, accepting it only when every assignment targets an allowed agent and is valid.
 // @param text the lead's raw reply
 // @param ids the agent IDs that may receive tasks
-// @returns the reply and its assignments, or the raw text and no assignments when the
-// reply is not a valid plan.
-func ParsePlan(text string, ids []int) (string, []projectapi.Assignment) {
+// @param specified true when the lead was asked for a technical spec
+// @returns the reply, its assignments and its spec, or the raw text alone when the reply
+// is not a valid plan. The spec is nil when none was asked for, the plan is empty or the
+// spec is blank or too long.
+func ParsePlan(text string, ids []int, specified bool) (string, []projectapi.Assignment, *projectapi.Spec) {
 	var obj struct {
 		Reply string
 		Tasks []projectapi.Assignment
+		Spec  *projectapi.Spec
 	}
 	txt := strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(text), "```json"), "```"), "```"))
 	if json.Unmarshal([]byte(txt), &obj) != nil || !shared.Valid(obj.Reply, maximumReplyCharacters) || len(obj.Tasks) > maximumTasksLength {
-		return text, nil
+		return text, nil, nil
 	}
 	for _, assignment := range obj.Tasks {
 		found := false
@@ -74,10 +91,13 @@ func ParsePlan(text string, ids []int) (string, []projectapi.Assignment) {
 			}
 		}
 		if !found || !shared.Valid(assignment.Title, maximumTitleCharacters) || len([]rune(assignment.Details)) > maximumDetailsLength {
-			return text, nil
+			return text, nil, nil
 		}
 	}
-	return obj.Reply, obj.Tasks
+	if !specified || len(obj.Tasks) == 0 || obj.Spec == nil || !shared.Valid(obj.Spec.Title, maximumTitleCharacters) || !shared.Valid(obj.Spec.Body, maximumSpecCharacters) {
+		return obj.Reply, obj.Tasks, nil
+	}
+	return obj.Reply, obj.Tasks, &projectapi.Spec{Title: strings.Join(strings.Fields(obj.Spec.Title), " "), Body: strings.TrimSpace(obj.Spec.Body)}
 }
 
 // Chat answers a team chat message through the local dialogue model, the demo responses
@@ -93,6 +113,7 @@ func ParsePlan(text string, ids []int) (string, []projectapi.Assignment) {
 func Chat(project *projectapi.Project, ctx context.Context, agent agentapi.Agent, message *projectapi.Message, prompt, body string, ids []int) {
 	var reply string
 	var plan []projectapi.Assignment
+	var spec *projectapi.Spec
 	var err error
 	if project.Simulated && project.Env.Dialogue.Enabled() {
 		project.Mu.Lock()
@@ -137,6 +158,9 @@ func Chat(project *projectapi.Project, ctx context.Context, agent agentapi.Agent
 			}
 		}
 	} else {
+		project.Mu.Lock()
+		specified := Specifies(project)
+		project.Mu.Unlock()
 		doc, failure := project.AgentContext(agent)
 		if failure != nil {
 			err = failure
@@ -144,7 +168,7 @@ func Chat(project *projectapi.Project, ctx context.Context, agent agentapi.Agent
 			reply, err = project.Env.Runner.Run(ctx, agent, project.Root, doc+prompt, false, func(string) {})
 		}
 		if err == nil && agent.Lead {
-			reply, plan = ParsePlan(reply, ids)
+			reply, plan, spec = ParsePlan(reply, ids, specified)
 		}
 	}
 	project.Mu.Lock()
@@ -166,6 +190,7 @@ func Chat(project *projectapi.Project, ctx context.Context, agent agentapi.Agent
 	if len(plan) > 0 {
 		message.Request = ownerRequest(project, message)
 	}
+	message.Spec = spec
 	Delegate(project, message)
 	project.Event(agent.ID, "Replied in team chat")
 }
