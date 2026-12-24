@@ -760,6 +760,7 @@ async function inspect(id, refresh = false) {
         "</section>"
       : "") +
     (task.details ? "<p>" + esc(task.details) + "</p>" : "") +
+    (task.request ? '<details><summary>Your request to the lead</summary><p class="request">' + esc(task.request) + "</p></details>" : "") +
     (task.branch
       ? '<div class="muted">' +
         icon(nameBranch) +
@@ -1073,6 +1074,12 @@ document.addEventListener(eventClick, async (event) => {
       break;
     case keyAddRepo:
       Projects.connect();
+      break;
+    case keyInformation:
+      await Projects.information();
+      break;
+    case keyInformationCreate:
+      await Projects.createInformation();
       break;
     case keyContext:
       Projects.context();
