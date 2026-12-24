@@ -25,6 +25,7 @@ const (
 	flagShowCurrent                  = "--show-current"
 	folderTrees                      = "trees"
 	liveTimeoutSeconds               = 4
+	requestHeading                   = "\nThe owner's conversation with the lead, in their own words. It explains the intent and may cover more than your task. Do only the task above. If the two disagree, say so instead of guessing.\n"
 	maximumAnswerCharacters          = 2000
 	maximumErrorBytes                = 3000
 	maximumHistoryBytes              = 32000
