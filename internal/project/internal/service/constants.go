@@ -37,6 +37,7 @@ const (
 	expectedFormat                = 2
 	expectedIndex                 = 2
 	fileActiveLock                = "active.lock"
+	fileProjectInformation        = ".openet/project.md"
 	fileProjectDb                 = "project.db"
 	fileStateJson                 = "state.json"
 	firstMessageAgeMilliseconds   = 190000
@@ -66,6 +67,7 @@ const (
 	maximumFilesLength            = 8
 	maximumInstructionsBytes      = 260
 	maximumNameLength             = 256
+	maximumRequestCharacters      = 10000
 	maximumPathCharacters         = 2048
 	maximumStackContextKibibytes  = 96
 	maximumText                   = 85
@@ -87,6 +89,8 @@ const (
 	sampleTaskSpacingMilliseconds = 50000
 	sampleTesterAvatar            = 6
 	sampleTimeoutMinutes          = 30
+	sharedDirectoryMode           = 0755
+	sharedFileMode                = 0644
 	secondMessageAgeMilliseconds  = 123000
 	secondSpeaker                 = 2
 	shortTitleCharacters          = 84
