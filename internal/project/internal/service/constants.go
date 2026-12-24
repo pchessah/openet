@@ -68,7 +68,7 @@ const (
 	maximumFilesLength            = 8
 	maximumInstructionsBytes      = 260
 	maximumNameLength             = 256
-	maximumRequestCharacters      = 10000
+	maximumRequestCharacters      = 20000
 	maximumPathCharacters         = 2048
 	maximumStackContextKibibytes  = 96
 	maximumText                   = 85
