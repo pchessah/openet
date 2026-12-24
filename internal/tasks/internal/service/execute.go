@@ -91,10 +91,7 @@ func run(project *projectapi.Project, ctx context.Context, agent agentapi.Agent,
 				start = prev.Commit
 				base = prev.Base
 			}
-			feedback = "\nReview feedback for " + prev.ID + ": " + prev.Feedback
-			if prev.Need != "" {
-				feedback = "\nResuming " + prev.ID + " after blocker: " + prev.Need + "\nUpdate: " + prev.Feedback
-			}
+			feedback = history(project, task)
 		}
 		project.Mu.Unlock()
 		if prev == nil {

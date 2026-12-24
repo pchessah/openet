@@ -102,6 +102,9 @@ func TestBlockedHandoffResumesOnlyOnce(test *testing.T) {
 	if t1.State != "continued" || project.Task(t1.Next) == nil || project.Task(t1.Next).Previous != t1.ID || !strings.Contains(t1.Feedback, "Updated schema") {
 		test.Fatal(t1)
 	}
+	if project.Task(t1.Next).Resumes != 1 {
+		test.Fatal("automatic resume was not counted")
+	}
 	size := len(project.Tasks)
 	project.Schedule()
 	if len(project.Tasks) != size {

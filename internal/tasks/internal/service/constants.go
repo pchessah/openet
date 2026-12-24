@@ -26,6 +26,7 @@ const (
 	folderTrees                      = "trees"
 	liveTimeoutSeconds               = 4
 	maximumErrorBytes                = 3000
+	maximumHistoryBytes              = 32000
 	maximumLineBytes                 = 1800
 	maximumLogEntries                = 60
 	maximumLogLength                 = 60
