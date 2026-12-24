@@ -71,8 +71,17 @@ func StackView(project *projectapi.Project) map[string]any {
 func ContextFiles(project *projectapi.Project) ([]projectapi.ContextFile, error) {
 	project.Mu.Lock()
 	defer project.Mu.Unlock()
-	_, files, err := project.ContextDocs(project.ContextFiles)
+	_, files, err := project.ProjectDocs()
 	return files, err
+}
+
+// Information reports which required sections of the project information are filled in.
+// @param project the project
+// @returns the state of the project information file, and an error when it cannot be read.
+func Information(project *projectapi.Project) (projectapi.Information, error) {
+	project.Mu.Lock()
+	defer project.Mu.Unlock()
+	return project.Information()
 }
 
 // TaskDetails loads a task together with its log, diff and result.
