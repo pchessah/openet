@@ -84,6 +84,9 @@ func recordIssue(project *projectapi.Project, issue plannedIssue, number int, ur
 		project.Event(issue.owner, "Issue creation failed · "+issue.id+" · "+task.IssueNote)
 		return
 	}
-	task.Issue, task.IssueURL, task.IssueNote = number, url, ""
+	for seen := map[string]bool{}; task != nil && !seen[task.ID]; task = project.Task(task.Next) {
+		seen[task.ID] = true
+		task.Issue, task.IssueURL, task.IssueNote = number, url, ""
+	}
 	project.Event(issue.owner, fmt.Sprintf("Created issue #%d for %s", number, issue.id))
 }
