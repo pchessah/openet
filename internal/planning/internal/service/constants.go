@@ -21,8 +21,8 @@ const (
 	maximumLocalMessageBytes  = 150
 	maximumLocalQuestionBytes = 880
 	maximumPromptMessageBytes = 1500
-	maximumOwnerMessageBytes  = 6000
-	maximumRequestBytes       = 8000
+	maximumOwnMessageBytes    = 6000
+	maximumRequestBytes       = 16000
 	maximumReplyCharacters    = 12000
 	maximumSampleDetailsBytes = 1200
 	maximumSpecCharacters     = 20000
