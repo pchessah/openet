@@ -980,6 +980,24 @@ label {
   gap: 9px;
   cursor: pointer;
 }
+.information {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.information small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.content .request {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .content .team-members {
   display: grid;
   gap: 12px;

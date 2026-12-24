@@ -154,42 +154,55 @@ func (project *Project) ContextDocs(files []string) (string, []domain.ContextFil
 			included = append(included, domain.ContextFile{Name: name})
 			continue
 		}
-		path, err := filepath.EvalSymlinks(filepath.Join(project.Root, name))
+		if _, err := os.Stat(filepath.Join(project.Root, name)); defaults && os.IsNotExist(err) {
+			continue
+		}
+		path, size, err := project.contextPath(name)
 		if err != nil {
-			if defaults && os.IsNotExist(err) {
-				continue
-			}
-			return "", nil, fmt.Errorf("cannot read context file %s", name)
+			return "", nil, err
 		}
-		rel, err := filepath.Rel(project.Root, path)
-		if err != nil || !filepath.IsLocal(rel) || !strings.EqualFold(filepath.Ext(rel), ".md") {
-			return "", nil, errors.New("context path leaves the project")
+		data, err := readStart(path)
+		if err != nil {
+			return "", nil, err
 		}
-		stat, err := os.Stat(path)
-		if err != nil || !stat.Mode().IsRegular() {
-			return "", nil, fmt.Errorf("invalid context file %s", name)
-		}
-		cut := stat.Size() > maximumContextFileBytes
-		included = append(included, domain.ContextFile{Name: name, Bytes: stat.Size(), Cut: cut})
-		file, failure := os.Open(path)
-		if failure != nil {
-			return "", nil, failure
-		}
-		data, failure := io.ReadAll(io.LimitReader(file, maximumContextFileBytes))
-		file.Close()
-		if failure != nil {
-			return "", nil, failure
-		}
-		fmt.Fprintf(&doc, "\n--- %s ---\n%s\n", name, strings.ToValidUTF8(string(data), ""))
+		cut := size > maximumContextFileBytes
+		included = append(included, domain.ContextFile{Name: name, Bytes: size, Cut: cut})
+		fmt.Fprintf(&doc, "\n--- %s ---\n%s\n", name, data)
 		if cut {
-			fmt.Fprintf(&doc, "[%s is cut here. You have the first %d of %d bytes. Read the rest from the file if you can, otherwise say that you did not see it.]\n", name, maximumContextFileBytes, stat.Size())
+			fmt.Fprintf(&doc, "[%s is cut here. You have the first %d of %d bytes. Read the rest from the file if you can, otherwise say that you did not see it.]\n", name, maximumContextFileBytes, size)
 		}
 	}
 	return doc.String(), included, nil
 }
 
+func (project *Project) contextPath(name string) (string, int64, error) {
+	path, err := filepath.EvalSymlinks(filepath.Join(project.Root, name))
+	if err != nil {
+		return "", 0, fmt.Errorf("cannot read context file %s", name)
+	}
+	rel, err := filepath.Rel(project.Root, path)
+	if err != nil || !filepath.IsLocal(rel) || !strings.EqualFold(filepath.Ext(rel), ".md") {
+		return "", 0, errors.New("context path leaves the project")
+	}
+	stat, err := os.Stat(path)
+	if err != nil || !stat.Mode().IsRegular() {
+		return "", 0, fmt.Errorf("invalid context file %s", name)
+	}
+	return path, stat.Size(), nil
+}
+
+func readStart(path string) (string, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, maximumContextFileBytes))
+	return strings.ToValidUTF8(string(data), ""), err
+}
+
 func (project *Project) contextPrompt() (string, error) {
-	doc, _, err := project.ContextDocs(project.ContextFiles)
+	doc, _, err := project.ProjectDocs()
 	if err != nil {
 		return "", err
 	}

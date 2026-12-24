@@ -20,6 +20,7 @@ func Delegate(project *projectapi.Project, message *projectapi.Message) {
 		}
 	}
 	for _, item := range message.Plan {
+		item.Request = message.Request
 		project.Add(item).Route = message.Route
 	}
 	message.Decision = decisionAccept

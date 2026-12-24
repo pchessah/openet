@@ -127,16 +127,19 @@ func (project *Project) Edit(agent agentapi.Agent, remove bool) (int, error) {
 	return agent.ID, nil
 }
 
-// Verify checks that an assignment names an existing agent and carries a valid title and
-// details.
+// Verify checks that an assignment names an existing agent and carries a valid title,
+// details and original request.
 // @param assignment the assignment to check
-// @returns an error when the agent does not exist or the title or details are invalid.
+// @returns an error when the agent does not exist or a text is invalid.
 func (project *Project) Verify(assignment domain.Assignment) error {
 	if project.Agent(assignment.Agent) == nil {
 		return errors.New("choose an existing agent")
 	}
 	if !shared.Valid(assignment.Title, maximumTitleCharacters) || len([]rune(assignment.Details)) > maximumDetailsLength || strings.ContainsRune(assignment.Details, 0) {
 		return errors.New("invalid title or instructions")
+	}
+	if len([]rune(assignment.Request)) > maximumRequestCharacters || strings.ContainsRune(assignment.Request, 0) {
+		return errors.New("the original request is too long")
 	}
 	return nil
 }

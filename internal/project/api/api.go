@@ -10,6 +10,7 @@ type Clarification = domain.Clarification
 type ContextFile = domain.ContextFile
 type Conversation = domain.Conversation
 type Handoff = domain.Handoff
+type Information = domain.Information
 type Message = domain.Message
 type ProjectSummary = domain.ProjectSummary
 type Option = domain.Option

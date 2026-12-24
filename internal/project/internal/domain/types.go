@@ -14,6 +14,7 @@ type Assignment struct {
 	Agent   int    `json:"agent"`
 	Title   string `json:"title"`
 	Details string `json:"details"`
+	Request string `json:"request,omitempty"`
 }
 
 type Task struct {
@@ -70,6 +71,7 @@ type Message struct {
 	Task     string       `json:"task,omitempty"`
 	Pending  bool         `json:"pending,omitempty"`
 	Decision string       `json:"decision,omitempty"`
+	Request  string       `json:"request,omitempty"`
 	Plan     []Assignment `json:"plan,omitempty"`
 }
 
