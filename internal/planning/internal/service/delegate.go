@@ -20,8 +20,7 @@ func Delegate(project *projectapi.Project, message *projectapi.Message) {
 		}
 	}
 	for _, item := range message.Plan {
-		item.Request = message.Request
-		project.Add(item).Route = message.Route
+		project.Plan(item, message)
 	}
 	message.Decision = decisionAccept
 	project.Event(message.Agent, fmt.Sprintf("Lead assigned %d tasks", len(message.Plan)))

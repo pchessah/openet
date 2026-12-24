@@ -154,6 +154,24 @@ func (project *Project) Add(assignment domain.Assignment) *domain.Task {
 	return task
 }
 
+// Plan queues a task from an accepted plan with the owner's request, marks it for a GitHub issue when the workflow
+// creates issues for planned tasks, and marks the technical spec of the plan for
+// publishing when the workflow publishes specs.
+// @param assignment the planned task
+// @param message the lead's message that carried the plan
+// @returns the queued task.
+func (project *Project) Plan(assignment domain.Assignment, message *domain.Message) *domain.Task {
+	assignment.Request = message.Request
+	task := project.Add(assignment)
+	task.Route = message.Route
+	task.Planned = message.ID
+	task.AwaitIssue = project.Workflow.PlanIssues && project.Workflow.Github
+	if spec := message.Spec; spec != nil && spec.URL == "" && spec.Note == "" && !spec.Publishing {
+		spec.Await = project.Workflow.PlanSpecs && project.Workflow.Github
+	}
+	return task
+}
+
 // Revise replaces a submission that is in review with a queued follow-up task for the same
 // assignment, carrying the feedback to the agent and discarding the old worktree.
 // @param reviewed the submission the feedback is about
@@ -165,6 +183,8 @@ func (project *Project) Revise(reviewed *domain.Task, feedback string) *domain.T
 	revision.Route = reviewed.Route
 	revision.Revisions = reviewed.Revisions
 	revision.Clarified = reviewed.Clarified
+	revision.Answered = slices.Clone(reviewed.Answered)
+	revision.Issue, revision.IssueURL = reviewed.Issue, reviewed.IssueURL
 	reviewed.State = domain.StateCanceled
 	reviewed.Next = revision.ID
 	project.DiscardSupersededWorktree(reviewed)

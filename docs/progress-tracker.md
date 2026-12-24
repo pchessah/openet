@@ -51,17 +51,17 @@ Newest first. Max 15.
 | Date | Change | Ref |
 |---|---|---|
 | 2026-12-24 | Clarifying agents wait for complete project information; workers see the owner's request | none |
+| 2026-12-23 | The office CTO can be saved with SBX or Docker as its environment | none |
+| 2026-12-23 | Review text is cleaned of HTML markup before it is stored or sent to an agent | none |
+| 2026-12-23 | Activity logs a pull request line only when its state, decision or checks change | none |
+| 2026-12-23 | Publishing accepts ssh:// GitHub origins, including SSH over port 443 | none |
+| 2026-12-23 | The owner's own review comments on a pull request start a revision | none |
+| 2026-12-23 | Review loop records what it sent, so each comment reaches the agent once and late comments are not lost | none |
+| 2026-12-23 | Office CTO: one read-only agent that briefs the lead of every chosen project | none |
+| 2026-12-23 | Optional technical spec written by the lead with each plan, published as a draft pull request | none |
 | 2026-12-22 | Add a ready-made tech team of 14 agents to any project in one step | none |
 | 2026-12-22 | Clarify first: an agent asks with recommendations and cannot edit until the owner answers | none |
 | 2026-12-22 | Context files over 8 KiB are reported as cut to the agent and in Projects | none |
 | 2026-12-22 | Agents keep every earlier answer and review comment on a task | none |
+| 2026-12-22 | Optional GitHub issue for each task of an accepted plan, closed by the task's pull request | none |
 | 2026-12-22 | Office-wide instructions for every agent and an office-wide review workflow | none |
-| 2026-12-22 | Office-wide stack entries, including MCP definitions, inherited by every project's agents | none |
-| 2026-12-22 | Optional review loop: trusted pull request feedback sends the task back to its agent, up to three rounds | none |
-| 2026-12-22 | Optional automatic publishing: a finished task is pushed and opened as a draft pull request | none |
-| 2026-12-21 | Custom reviewers from a definitions file, with text and SARIF output | none |
-| 2026-12-21 | Interactive runs: an agent's coding task runs in its own live terminal, with automatic finish unless the user types | none |
-| 2026-12-19 | Dashboard terminal: a host shell and a shell in each agent's sandbox, on a real pseudo terminal | none |
-| 2026-12-19 | No magic values in Go, JavaScript or Python; dashboard constants live in web/constants.js | none |
-| 2026-12-19 | Providers, reviewers, environments, speech engines, manifests and actions are catalog entries | none |
-| 2026-12-19 | Workspace is split into project, planning, handoff, tasks, conversation, reviewflow, workspace | none |

@@ -82,7 +82,7 @@ const statuses = {
 };
 const providers = {};
 const dialog = queryElement("#detail");
-const agent = Roster.lookup;
+const agent = (id) => Roster.lookup(id) || (Number(id) === officeCtoId ? state.officeRules?.cto : undefined);
 const who = (id) => agent(id)?.name || state.former?.[id] || textYou;
 const lead = () => state.agents.find((agent) => agent.lead);
 const avatar = (agent, size = "") =>
@@ -238,6 +238,20 @@ function options(id, any = false) {
       .join("")
   );
 }
+function specStatus(spec) {
+  if (!spec) return "";
+  if (spec.note) return '<div class="note bad">Spec publishing failed · ' + esc(spec.note) + "</div>";
+  if (!/^https:\/\/github\.com\//.test(spec.url || "")) return "";
+  return (
+    '<div class="proposal"><a href="' +
+    esc(spec.url) +
+    '" target="_blank" rel="noopener noreferrer">Technical spec · ' +
+    esc(spec.title) +
+    " " +
+    icon(nameArrow) +
+    "</a></div>"
+  );
+}
 function chatText(message) {
   const author = agent(message.agent);
   let plan = "";
@@ -245,7 +259,8 @@ function chatText(message) {
     plan = message.decision
       ? '<div class="proposal muted">' +
         (message.decision === decisionAccept ? "Tasks queued" : "Plan dismissed") +
-        "</div>"
+        "</div>" +
+        specStatus(message.spec)
       : action(
           keyProposal,
           "Review plan · " + message.plan.length + " task" + (message.plan.length === 1 ? "" : textS) + " " + icon(nameArrow),
@@ -822,6 +837,13 @@ function proposal(id) {
   show(
     "Review plan",
     Markdown.render(message.body) +
+      (message.spec
+        ? "<details><summary>Technical spec · " +
+          esc(message.spec.title) +
+          "</summary>" +
+          Markdown.render(message.spec.body) +
+          '</details><div class="note">Accepting the plan publishes this spec to GitHub as a draft pull request.</div>'
+        : "") +
       rows +
       '<div class="note">' +
       (state.demo
@@ -891,6 +913,7 @@ function projectInfo(settings = false) {
       action(keyStack, icon(nameBoard) + "Project stack · " + state.stackSize) +
       action(keyAutomation, icon(nameTeam) + "Team automation") +
       (state.demo ? "" : action(keyOfficeRules, icon(nameOffice) + "Office instructions" + (state.officeRules?.instructions ? " · set" : ""))) +
+      action(keyOfficeCto, icon(nameOffice) + "Office CTO" + (state.officeRules?.cto ? " · " + esc(state.officeRules.cto.name) : "")) +
       action(keyTalk, icon(nameChat) + "Agent conversations") +
       action(keyWorkflow, icon(nameBranch) + "Workflow · " + esc(state.workflow.reviewer || valueYou)) +
       (state.demo
@@ -1039,6 +1062,15 @@ document.addEventListener(eventClick, async (event) => {
       break;
     case keyPhase:
       Team.phase();
+      break;
+    case keyOfficeCto:
+      Team.cto();
+      break;
+    case keyOfficeCtoRemove:
+      Team.dismiss();
+      break;
+    case keyBrief:
+      Team.brief();
       break;
     case keyResumeTask:
       Team.resume(id);

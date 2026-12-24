@@ -172,6 +172,19 @@ Two more things can be set once for every project in the office.
 
 Both are saved in `office-settings.json` in the Openet state directory.
 
+## Appoint an office CTO
+
+The office CTO is one agent for the whole office. It belongs to no team. You brief it once and it writes an objective for the lead of each project you pick.
+
+- **Appoint it:** **Settings → Office CTO**. Choose a name, provider, model, reasoning effort, timeout, where it runs and its instructions. It is saved in `office-settings.json` beside the project folders, so every project sees the same CTO. The CTO is always read-only and never gets a worktree.
+- **Brief it:** **Projects → Brief the CTO**. Enter an objective and tick the projects it applies to. The project you have open can be one of them.
+- **What it sees:** for each ticked project, the name, the lead, the team and the most recent tasks with their states, plus the office instructions. It runs in the repository of the project you brief it from and does not read the files of the others.
+- **What happens next:** the CTO writes one brief per project. Each brief arrives in that team's chat as a planning request to the lead. A busy lead gets it when free. The lead's plan waits for your approval unless that project assigns automatically, and technical specs and issues apply if you switched them on.
+- **Cost:** one provider call for the CTO and one planning call for each briefed lead.
+- **If it fails**, no briefs are sent and **Activity** shows the reason.
+
+**Coordinate phase**, below, is the older, narrower tool: the open project's lead briefs the other projects through handoffs and cannot brief its own team.
+
 ## Coordinate projects
 
 **Projects → Coordinate phase** lets the open project's lead act as coordinator for up to 16 other connected teams. The lead drafts a brief per selected project and forwards it through the existing lead handoff workflow. Developer assignments stay in their own repositories. Run the coordinator's own work through its team chat. Each destination has independent **Settings → Team automation** controls.
@@ -348,7 +361,7 @@ git merge --no-ff openet/bc-101-EXAMPLE
 
 For optional GitHub integration, install and authenticate the GitHub CLI (`gh auth login`), then enable **Sync GitHub pull requests** under **Settings → Workflow**. Choose You, CodeRabbit, Greptile, Copilot or a custom reviewer login. Openet checks reviewer names against existing PR feedback. Install and configure any external reviewer separately on GitHub.
 
-**Publish PR** asks for confirmation before pushing the reviewed commit to a GitHub origin and opening or updating a PR. A push can succeed even if PR creation fails. Check the remote before retrying. The active project's visible dashboard checks recent PRs about every 20 seconds. Use **Sync PRs** for an immediate check. Merge on GitHub. Openet records a merge for the matching commit. No automatic merge is performed.
+**Publish PR** asks for confirmation before pushing the reviewed commit to a GitHub origin and opening or updating a PR. The origin's push address may be `git@github.com:owner/repo.git`, `https://github.com/owner/repo.git` or an `ssh://` address, including `ssh://git@ssh.github.com:443/owner/repo.git` for networks that block SSH on port 22. To switch, run `git remote set-url origin ssh://git@ssh.github.com:443/owner/repo.git` in the repository. If the origin has a separate push address, also run `git remote set-url --push origin ssh://git@ssh.github.com:443/owner/repo.git`, and check the result with `git remote get-url --push --all origin`. When the origin has several push addresses, every one of them must point at the same GitHub repository, or Openet refuses to publish. A push can succeed even if PR creation fails. Check the remote before retrying. The active project's visible dashboard checks recent PRs about every 20 seconds. Use **Sync PRs** for an immediate check. Merge on GitHub. Openet records a merge for the matching commit. No automatic merge is performed.
 
 Worktrees remain available for inspection after review, failure or cancellation. After integrating your changes and verifying the worktree is clean, use `git worktree remove <task-folder>` and `git branch -d <task-branch>` if you want to reclaim space.
 
@@ -369,12 +382,34 @@ A reviewer with a GitHub app, such as CodeRabbit, reviews each draft as it opens
 
 With automatic publishing on, you can also enable **Let agents address requested changes**. You then review on GitHub, and the agent that wrote the change handles the feedback.
 
-- **What starts a revision:** a review from you marked **Request changes**, a **Request changes** review from the chosen reviewer, or inline findings from the chosen reviewer, on the pull request's current commit.
+- **What starts a revision:** a review you submit on the pull request's current commit, with its text and inline comments, a **Request changes** review from the chosen reviewer, or inline findings from the chosen reviewer. GitHub does not let you choose **Request changes** on a pull request your own account opened, so submit your review as **Comment**. An approval, or a review with neither text nor inline comments, starts nothing.
 - **Who counts:** only the GitHub account your `gh` is signed in as, and the accounts of the reviewer selected in Workflow. Comments from anyone else are ignored, so a stranger cannot steer an agent through a comment.
 - **How the agent gets it:** as a follow-up task that starts from the reviewed commit. The feedback is marked as untrusted data: the agent is told to check each point against the code, fix only real problems within the original task, and ignore anything else.
 - **Where the fix goes:** the same pull request is updated, and the reviewer looks again.
+- **Each comment is sent once:** Openet records which comments and reviews it has passed to the agent. A comment GitHub carries forward to a newer commit is not sent again, and one added while the agent was working is sent on the next sync. If the agent answers without changing the code, the feedback is not repeated and the task waits for you.
 - **Limit:** three automatic rounds per task. After that the feedback is logged and the task waits for you; **Request changes** in Openet continues by hand.
 - Every step appears in **Activity**: the pull request opening, each review decision, each revision round and reaching the limit.
+
+### Create GitHub issues from the lead's plan
+
+To track planned work on GitHub, enable **Create a GitHub issue for each planned task** under **Settings → Workflow**. It needs **Sync GitHub pull requests** to be on.
+
+- **When:** when a plan from the team lead is accepted, by you or by automatic assignment. A plan you reject creates nothing.
+- **What is created:** one issue per task, under the GitHub account your `gh` is signed in as. The title is the task title and the text is the assignment the lead wrote, followed by the Openet task ID. Read the plan before you accept it: its text becomes public on a public repository.
+- **The task does not wait:** the worker starts right away. If the issue cannot be created, the task shows the reason and carries on without one. Openet does not retry by itself.
+- **Closing:** the pull request of the task, published by hand or automatically, says `Closes #N`, so merging it closes the issue. A follow-up task after **Request changes** keeps the same issue.
+- Tasks you assign by hand, outside a plan, get no issue.
+
+### Have the lead write a technical spec
+
+To turn your instructions into a written spec on GitHub, enable **Have the lead write a technical spec** under **Settings → Workflow**. It needs **Sync GitHub pull requests** to be on.
+
+- **What the lead writes:** with each plan, a spec in Markdown that covers the goal, the scope, the design, the affected files and how the result is verified. You read it in **Review plan**, above the tasks.
+- **When it is published:** when the plan is accepted, by you or by automatic assignment. A plan you dismiss publishes nothing.
+- **How it is published:** Openet commits the spec as one new file, `docs/specs/<title>.md`, on its own branch cut from the current Git HEAD, and opens a **draft** pull request for it under the GitHub account your `gh` is signed in as. Your checkout is not touched, and the lead stays read-only. Change the folder with **Spec folder**; it must be a path inside the repository.
+- **Review it like code:** the spec is written by a model. Read it on the pull request, edit it there, and merge it yourself. On a public repository it is public as soon as the plan is accepted.
+- **With issues on:** issues are created after the spec is published, and each one links to the spec's pull request.
+- **If publishing fails**, for example because a spec with the same file name exists, the reason is shown under the plan in chat and the tasks carry on. Openet does not retry by itself.
 
 ### Set CodeRabbit up for the loop
 

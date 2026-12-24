@@ -8,6 +8,7 @@ const (
 	argumentMain                    = "main"
 	argumentUserEmailTestExampleCom = "user.email=test@example.com"
 	argumentUserNameTest            = "user.name=Test"
+	briefsMarker                    = `{"briefs":`
 	clarifyMarker                   = "Clarify round."
 	clarifyReply                    = `{"understanding":"A form","questions":[{"question":"Which colour?","why":"It sets the theme","options":[{"label":"Blue","reason":"It is the brand colour"},{"label":"Red"}]}]}`
 	codexName                       = "codex"
@@ -28,6 +29,7 @@ const (
 	goosWindows                     = "windows"
 	itemAgentMessage                = "agent_message"
 	itemFileChange                  = "file_change"
+	keyBriefs                       = "briefs"
 	keyChanges                      = "changes"
 	keyItem                         = "item"
 	keyPath                         = "path"
@@ -41,10 +43,14 @@ const (
 	privateExecutableMode           = 0700
 	privateFileMode                 = 0600
 	readOnlyAccess                  = "read-only"
+	specMarker                      = `"spec":`
+	projectsPrefix                  = "Projects "
 	slowTaskMarker                  = "slow-task"
 	toolClaude                      = "claude"
 	toolCodex                       = "codex"
 	variable1                       = "1"
 	variableOPENETTESTCLI           = "OPENET_TEST_CLI"
+	variablePromptRecord            = "OPENET_TEST_PROMPT_RECORD"
+	promptRecordName                = "prompt.txt"
 	variablePATH                    = "PATH"
 )

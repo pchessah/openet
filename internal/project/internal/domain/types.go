@@ -20,9 +20,15 @@ type Assignment struct {
 type Task struct {
 	AwaitReview    bool               `json:"awaitReview,omitempty"`
 	AwaitPublish   bool               `json:"awaitPublish,omitempty"`
+	AwaitIssue     bool               `json:"awaitIssue,omitempty"`
+	Issue          int                `json:"issue,omitempty"`
+	IssueURL       string             `json:"issueUrl,omitempty"`
+	IssueNote      string             `json:"issueNote,omitempty"`
+	Planned        string             `json:"planned,omitempty"`
 	PublishNote    string             `json:"publishNote,omitempty"`
 	Revisions      int                `json:"revisions,omitempty"`
 	RevisionsSpent bool               `json:"revisionsSpent,omitempty"`
+	Answered       []string           `json:"answered,omitempty"`
 	Corrected      bool               `json:"corrected,omitempty"`
 	Need           string             `json:"need,omitempty"`
 	Clarified      bool               `json:"clarified,omitempty"`
@@ -58,6 +64,15 @@ type Task struct {
 	Sample   bool     `json:"sample,omitempty"`
 }
 
+type Spec struct {
+	Title      string `json:"title"`
+	Body       string `json:"body"`
+	Await      bool   `json:"await,omitempty"`
+	Publishing bool   `json:"-"`
+	URL        string `json:"url,omitempty"`
+	Note       string `json:"note,omitempty"`
+}
+
 type Message struct {
 	Room     string       `json:"room,omitempty"`
 	Scene    string       `json:"scene,omitempty"`
@@ -73,6 +88,7 @@ type Message struct {
 	Decision string       `json:"decision,omitempty"`
 	Request  string       `json:"request,omitempty"`
 	Plan     []Assignment `json:"plan,omitempty"`
+	Spec     *Spec        `json:"spec,omitempty"`
 }
 
 type State struct {
@@ -86,6 +102,7 @@ type State struct {
 	AutoResume    bool               `json:"autoResume,omitempty"`
 	ContextFiles  []string           `json:"contextFiles,omitempty"`
 	Handoffs      []*Handoff         `json:"handoffs,omitempty"`
+	Briefs        []*Brief           `json:"briefs,omitempty"`
 	Workflow      forgeapi.Workflow  `json:"workflow"`
 	BrandRevision string             `json:"brandRevision,omitempty"`
 	Brand         *brandapi.Brand    `json:"brand,omitempty"`
@@ -151,4 +168,12 @@ type OfficeSettings struct {
 	Revision     string             `json:"revision"`
 	Instructions string             `json:"instructions,omitempty"`
 	Workflow     *forgeapi.Workflow `json:"workflow,omitempty"`
+	CTO          *agentapi.Agent    `json:"cto,omitempty"`
+}
+
+type Brief struct {
+	ID   string `json:"id"`
+	From string `json:"from"`
+	Body string `json:"body"`
+	Time int64  `json:"time"`
 }
