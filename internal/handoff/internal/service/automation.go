@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -50,6 +51,10 @@ func ContinueTask(project *projectapi.Project, task *projectapi.Task, note strin
 	next.Resumes = task.Resumes
 	next.Corrected = task.Corrected
 	next.Clarified = task.Clarified
+	next.Planned = task.Planned
+	next.Answered = slices.Clone(task.Answered)
+	next.Issue, next.IssueURL, next.IssueNote = task.Issue, task.IssueURL, task.IssueNote
+	next.AwaitIssue, task.AwaitIssue = task.AwaitIssue, false
 	task.Next = next.ID
 	task.Feedback = note
 	task.State = projectapi.StateContinued
