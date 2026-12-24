@@ -25,13 +25,16 @@ const (
 	flagShowCurrent                  = "--show-current"
 	folderTrees                      = "trees"
 	liveTimeoutSeconds               = 4
+	maximumAnswerCharacters          = 2000
 	maximumErrorBytes                = 3000
 	maximumHistoryBytes              = 32000
 	maximumLineBytes                 = 1800
 	maximumLogEntries                = 60
 	maximumLogLength                 = 60
 	maximumPatchBytes                = 100000
+	maximumRawQuestionBytes          = 6000
 	maximumResultBytes               = 170
+	questionMarker                   = "OPENET_QUESTIONS"
 	toolGit                          = "git"
 	worktreeIDLength                 = 8
 )

@@ -133,6 +133,7 @@ func correct(project *projectapi.Project, task *projectapi.Task, report reviewap
 	next.Route = task.Route
 	next.Resumes = task.Resumes
 	next.Corrected = true
+	next.Clarified = task.Clarified
 	task.State = projectapi.StateCanceled
 	task.Next = next.ID
 	project.DiscardSupersededWorktree(task)

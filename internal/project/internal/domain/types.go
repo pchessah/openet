@@ -24,6 +24,9 @@ type Task struct {
 	RevisionsSpent bool               `json:"revisionsSpent,omitempty"`
 	Corrected      bool               `json:"corrected,omitempty"`
 	Need           string             `json:"need,omitempty"`
+	Clarified      bool               `json:"clarified,omitempty"`
+	Understanding  string             `json:"understanding,omitempty"`
+	Questions      []Question         `json:"questions,omitempty"`
 	Resumes        int                `json:"resumes,omitempty"`
 	Technologies   []string           `json:"technologies,omitempty"`
 	Waiting        string             `json:"waiting,omitempty"`

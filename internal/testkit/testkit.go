@@ -32,6 +32,14 @@ func FakeProvider() {
 			os.Exit(exitWriteAttemptInChat)
 		}
 		reply = `{"reply":"Plan ready","tasks":[{"agent":2,"title":"Implement"},{"agent":3,"title":"Review"}]}`
+	} else if strings.Contains(line, clarifyMarker) {
+		if !read {
+			os.Exit(exitWriteAttemptInChat)
+		}
+		reply = clarifyReply
+		if strings.Contains(line, plainQuestionMarker) {
+			reply = "Which colour do you want?"
+		}
 	} else {
 		if _, failure := os.Stat(".git"); failure != nil {
 			os.Exit(exitNotAWorktree)
@@ -51,6 +59,9 @@ func FakeProvider() {
 			emit(map[string]any{keyType: eventItemCompleted, keyItem: map[string]any{keyType: itemFileChange, keyChanges: []any{map[string]string{keyPath: notesFile}}}})
 		} else {
 			reply = "Read-only findings"
+		}
+		if strings.Contains(line, lateQuestionMarker) && !strings.Contains(line, "Answer: Late") {
+			reply = "Half done\nOPENET_QUESTIONS " + clarifyReply
 		}
 	}
 	if codex {

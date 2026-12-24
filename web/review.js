@@ -94,14 +94,18 @@ const Review = (() => {
               esc(who(task.agent)) +
               " · " +
               (task.state === stateBlocked
-                ? "Needs input"
+                ? task.questions
+                  ? "Waiting for your answer"
+                  : "Needs input"
                 : task.state === stateFailed
                   ? stateFailedValue
                   : task.pr?.conflict
                     ? conflictConflict
                     : task.pr?.decision || "Waiting for review") +
               "</small></div>" +
-              ([stateFailed, stateBlocked].includes(task.state)
+              (task.state === stateBlocked && task.questions
+                ? action(keyAnswer, "Answer", cssPrimary, task.id)
+                : [stateFailed, stateBlocked].includes(task.state)
                 ? '<button data-task="' + task.id + '">Inspect</button>'
                 : action(keyReview, txtReview, "", task.id)) +
               "</div>",

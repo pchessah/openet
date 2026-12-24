@@ -4,6 +4,7 @@ import (
 	"github.com/meltus-bwire/openet/internal/handoff/internal/service"
 )
 
+var ContinueTask = service.ContinueTask
 var Followup = service.Followup
 var Phase = service.Phase
 var ReportTask = service.ReportTask

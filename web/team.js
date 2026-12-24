@@ -97,6 +97,82 @@ const Team = (() => {
       if (result) inspect(result.id);
     });
   }
+  function choice(option, value, name, recommended) {
+    return (
+      '<label class="check choice"><input type="radio" required name="' +
+      name +
+      '" value="' +
+      value +
+      '"><span><b>' +
+      esc(option.label) +
+      "</b>" +
+      (recommended ? ' <span class="status done">Recommended</span>' : "") +
+      (option.reason ? '<small class="muted">' + esc(option.reason) + "</small>" : "") +
+      "</span></label>"
+    );
+  }
+  function questionField(question, index) {
+    const name = answerChoice + index;
+    const options = question.options || [];
+    return (
+      '<fieldset class="question"><legend>' +
+      (index + 1) +
+      ". " +
+      esc(question.question) +
+      "</legend>" +
+      (question.why ? '<p class="muted">' + esc(question.why) + "</p>" : "") +
+      options.map((option, position) => choice(option, position, name, position === 0)).join("") +
+      (options.length ? choice({ label: "Other", reason: "Write your own answer." }, answerOther, name, false) : "") +
+      '<textarea maxlength="2000" name="' +
+      answerText +
+      index +
+      '" aria-label="Your own answer" placeholder="Write your own answer"' +
+      (options.length ? " hidden" : " required") +
+      "></textarea></fieldset>"
+    );
+  }
+  async function questions(id) {
+    let task;
+    try {
+      task = await api(idTasks + id);
+    } catch (error) {
+      toast(error.message);
+      return;
+    }
+    if (task.state !== stateBlocked || !task.questions?.length) {
+      await inspect(id);
+      return;
+    }
+    modal();
+    form(
+      esc(who(task.agent)) + " asks",
+      nameAnswersForm,
+      "<h3>" +
+        esc(task.title) +
+        "</h3>" +
+        (task.understanding ? '<div class="note"><b>What I understand</b><p>' + esc(task.understanding) + "</p></div>" : "") +
+        task.questions.map(questionField).join("") +
+        '<p class="muted">The agent gets your answers and then continues. They stay with this task. Keep secret values out of them.</p>',
+      "Send answers",
+    );
+    const formElement = queryElement("#" + nameAnswersForm);
+    formElement.onchange = (event) => {
+      if (event.target.type !== inputTypeRadio) return;
+      const own = event.target.closest("fieldset").querySelector("textarea");
+      const chosen = event.target.value === answerOther;
+      own.hidden = !chosen;
+      own.required = chosen;
+      if (chosen) own.focus();
+    };
+    submit(nameAnswersForm, async (fields) => {
+      const answers = task.questions.map((question, index) => {
+        const picked = fields.get(answerChoice + index);
+        return picked === null || picked === answerOther ? fields.get(answerText + index) : question.options[Number(picked)].label;
+      });
+      const result = await mutate({ action: actionAnswer, id, answers });
+      if (result) await inspect(result.id);
+    });
+  }
   function chat(scene = sceneTalk) {
     modal();
     if (state.demo && !state.dialogueModel) {
@@ -289,5 +365,5 @@ const Team = (() => {
     seen = state.messages.length;
     if (queue.length && !timer) play();
   }
-  return { chat, settings, office, phase, resume, automatic, receive, clear };
+  return { chat, settings, office, phase, resume, questions, automatic, receive, clear };
 })();

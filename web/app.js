@@ -639,6 +639,9 @@ function editAgent(id, chosenDesk) {
       '"></label></div>' +
       Isolation.fields(draft) +
       Terminals.option(draft) +
+      '<label class="check"><input type="checkbox" name="clarify" ' +
+      (draft.clarify ? clarifyChecked : "") +
+      '>Clarify first · asks you questions, each with a recommendation, before it can edit anything</label>' +
       '<label>Instructions<textarea name="instructions" maxlength="4000" placeholder="Describe this agent’s expertise, conventions and checks.">' +
       esc(draft.instructions) +
       "</textarea></label>" +
@@ -746,11 +749,13 @@ async function inspect(id, refresh = false) {
     Stack.tools(task) +
     (task.state === stateBlocked
       ? '<section class="note"><h4>' +
-        (task.waiting ? "Waiting on another team" : "Action needed") +
+        (task.questions?.length ? "Waiting for your answer" : task.waiting ? "Waiting on another team" : "Action needed") +
         "</h4><p>" +
-        esc(task.need) +
+        esc(task.questions?.length ? task.questions.map((question) => question.question).join("\n") : task.need) +
         "</p>" +
-        action(keyResumeTask, "Provide update and continue", cssPrimary, task.id) +
+        (task.questions?.length
+          ? action(keyAnswer, "Answer and continue", cssPrimary, task.id)
+          : action(keyResumeTask, "Provide update and continue", cssPrimary, task.id)) +
         "</section>"
       : "") +
     (task.details ? "<p>" + esc(task.details) + "</p>" : "") +
@@ -1032,6 +1037,9 @@ document.addEventListener(eventClick, async (event) => {
     case keyResumeTask:
       Team.resume(id);
       break;
+    case keyAnswer:
+      await Team.questions(id);
+      break;
     case keyTalk:
       Team.chat(button.dataset.sceneType);
       break;
@@ -1220,6 +1228,7 @@ document.addEventListener(eventSubmit, async (event) => {
         timeout: Number(fields.timeout),
         lead: !!fields.lead,
         interactive: !!fields.interactive,
+        clarify: !!fields.clarify,
       },
     });
     if (out) {

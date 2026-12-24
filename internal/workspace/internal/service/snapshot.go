@@ -36,7 +36,7 @@ func snapshot(project *projectapi.Project, download bool, knownBrand, knownRoste
 		if (task.State == projectapi.StateRunning || task.State == projectapi.StateReview || task.State == projectapi.StateBlocked) && (prev == nil || prev.State != projectapi.StateRunning && (prev.State != projectapi.StateBlocked || task.State != projectapi.StateReview)) {
 			current[task.Agent] = task
 		}
-		tasks = append(tasks, map[string]any{keyId: task.ID, keyAgent: task.Agent, keyTitle: task.Title, keyTime: task.Time, keyState: task.State, keyNext: task.Next, keyPrevious: task.Previous, keyPr: task.PR.Summary(), keyRequested: task.Requested, keyReportStatus: reviewflowapi.ReviewStatus(task)})
+		tasks = append(tasks, map[string]any{keyId: task.ID, keyAgent: task.Agent, keyTitle: task.Title, keyTime: task.Time, keyState: task.State, keyNext: task.Next, keyPrevious: task.Previous, keyPr: task.PR.Summary(), keyQuestions: len(task.Questions), keyRequested: task.Requested, keyReportStatus: reviewflowapi.ReviewStatus(task)})
 	}
 	type profile struct {
 		agentapi.Agent

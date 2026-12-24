@@ -1,5 +1,7 @@
 package service
 
+const clarifyBeforePlanning = "\nBefore you propose tasks for a new request, make sure you understand what the user wants and how it should be built. Unless the messages above already contain their answers, reply with one to four questions and an empty tasks array. Give each question your own recommendation with a reason and one or two alternatives, and say that they can write their own answer. Put what you learned into the task details, because workers do not see this chat."
+
 const (
 	chatWaitMilliseconds      = 800
 	decisionAccept            = "accept"

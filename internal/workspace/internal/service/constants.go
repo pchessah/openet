@@ -42,6 +42,7 @@ const (
 	keyProjectBrand  = "projectBrand"
 	keyProtocol      = "protocol"
 	keyProviders     = "providers"
+	keyQuestions     = "questions"
 	keyRelease       = "release"
 	keyRepo          = "repo"
 	keyReportStatus  = "reportStatus"

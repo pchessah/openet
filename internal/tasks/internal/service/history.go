@@ -12,6 +12,9 @@ func historyEntry(earlier *projectapi.Task) string {
 	if earlier.Feedback == "" {
 		return ""
 	}
+	if len(earlier.Questions) > 0 {
+		return "\nYour questions in " + earlier.ID + " and the owner's answers:\n" + earlier.Feedback
+	}
 	if earlier.Need != "" {
 		return "\nResuming " + earlier.ID + " after blocker: " + earlier.Need + "\nUpdate: " + earlier.Feedback
 	}

@@ -44,6 +44,9 @@ func Prompt(project *projectapi.Project, agent agentapi.Agent, body string) (str
 	text := projectapi.Identity(agent) + "Read-only chat. Do not modify files. Recent team messages and tasks:\n" + string(data)
 	if agent.Lead {
 		text += "\nWorkers with ID, name, role, access:\n" + strings.Join(team, "\n") + "\n" + `Respond with JSON {"reply":"answer","tasks":[{"agent":2,"title":"task","details":"assignment"}]}. Only propose independent tasks (up to 12) for actual worker IDs. Each will start from HEAD, read access cannot edit. Use an empty array for conversation. Do not implement tasks.`
+		if agent.Clarify {
+			text += clarifyBeforePlanning
+		}
 	}
 	return text + "\nUser message:\n" + body, ids
 }

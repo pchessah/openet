@@ -1,6 +1,7 @@
 package service
 
 import (
+	agentapi "github.com/meltus-bwire/openet/internal/agent/api"
 	projectapi "github.com/meltus-bwire/openet/internal/project/api"
 
 	"context"
@@ -37,11 +38,16 @@ func Dispatch(project *projectapi.Project) {
 		task.Provider = agent.Provider
 		task.Model = agent.Model
 		task.Access = agent.Access
+		stage := "Started "
+		if needsClarifying(profile, task) {
+			task.Access = agentapi.AccessRead
+			stage = "Clarifying "
+		}
 		task.Sandbox = agent.Sandbox
 		for _, tech := range profile.Tools {
 			task.Technologies = append(task.Technologies, strings.TrimSpace(tech.Name+" "+tech.Version))
 		}
-		project.Event(task.Agent, "Started "+task.ID+" · "+task.Title)
+		project.Event(task.Agent, stage+task.ID+" · "+task.Title)
 		if project.Save() != nil {
 			return
 		}

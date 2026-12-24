@@ -161,6 +161,7 @@ func (project *Project) Revise(reviewed *domain.Task, feedback string) *domain.T
 	revision.Previous = reviewed.ID
 	revision.Route = reviewed.Route
 	revision.Revisions = reviewed.Revisions
+	revision.Clarified = reviewed.Clarified
 	reviewed.State = domain.StateCanceled
 	reviewed.Next = revision.ID
 	project.DiscardSupersededWorktree(reviewed)
