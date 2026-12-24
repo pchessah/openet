@@ -13,6 +13,7 @@ const (
 	headerWait                   = "wait"
 	keyDiff                      = "diff"
 	keyFiles                     = "files"
+	keyInformation               = "information"
 	keyId                        = "id"
 	keyOk                        = "ok"
 	keyResult                    = "result"
