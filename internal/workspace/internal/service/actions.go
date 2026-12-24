@@ -71,6 +71,7 @@ var actions = map[string]action{
 	"review-cli":   {run: startLocalReview},
 	"stop-review":  {run: stopLocalReview},
 	"context":      {run: setContextFiles},
+	"information":  {run: createInformation},
 	"route-update": {run: sendRouteUpdate},
 	"handoff":      {run: requestHandoff},
 	"resend":       {run: resendHandoff},
@@ -231,6 +232,10 @@ func setContextFiles(asked request) (outcome, error) {
 	}
 	asked.project.ContextFiles = asked.command.ContextFiles
 	return outcome{}, nil
+}
+
+func createInformation(asked request) (outcome, error) {
+	return outcome{}, asked.project.CreateInformation()
 }
 
 func sendRouteUpdate(asked request) (outcome, error) {
@@ -489,6 +494,7 @@ func decidePlan(asked request) (outcome, error) {
 			}
 		}
 		for _, assignment := range plan {
+			assignment.Request = message.Request
 			project.Add(assignment).Route = message.Route
 		}
 		message.Plan = plan
