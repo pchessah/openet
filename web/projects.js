@@ -42,6 +42,7 @@ const Projects = (() => {
         .join("") +
       '</div><div class="wrap">' +
       action(keySelectRepo, selected ? "View office" : "Open project", selected ? "" : cssPrimary, project.id) +
+      (selected && !state.demo ? action(keyInformation, "Project information") : "") +
       (selected ? action(keyContext, "Context files") + action(keyStack, "Project stack") : "") +
       "</div></article>"
     );
@@ -135,9 +136,73 @@ const Projects = (() => {
           project +
           " · " +
           (names.length ? names.join(" · ") : "No context files found") +
-          (cut ? ". Agents receive only the first 8 KiB of a file marked cut. Shorten it or split it." : "");
+          (cut ? ". Agents receive only the first 8 KiB of a file marked cut. Shorten it or split it." : "") +
+          (data.information.exists && data.information.sections.some((section) => !section.filled)
+            ? ". Project information is not complete, so agents that clarify first will wait."
+            : "");
       })
       .catch((error) => (summary.textContent = error.message));
+  }
+  async function information() {
+    let data;
+    try {
+      data = (await api(pathContext)).information;
+    } catch (error) {
+      toast(error.message);
+      return;
+    }
+    const path = "<code>" + esc(data.path) + "</code>";
+    if (!data.exists) {
+      show(
+        "Project information",
+        "<p>One file gives every agent the facts about this project: its goal, users, commands, rules and limits. Agents receive it before each run.</p><p>" +
+          "Openet creates " +
+          path +
+          " in this project with " +
+          data.sections.length +
+          ' sections. You fill it in with your editor. Until it is complete, agents that clarify first will wait instead of guessing.</p><div class="foot">' +
+          action(keyClose, txtCancel) +
+          action(keyInformationCreate, "Create the file", cssPrimary) +
+          "</div>",
+      );
+      return;
+    }
+    const open = data.sections.filter((section) => !section.filled);
+    show(
+      "Project information",
+      "<p>" +
+        (data.cut
+          ? "This file is over 8 KiB, so agents miss the end. Shorten " + path + "."
+          : open.length
+            ? "Fill in " + open.length + " of " + data.sections.length + " sections in " + path + ". Write None if a section does not apply, or Not decided and what is open."
+            : "Every section of " + path + " is filled in.") +
+        '</p><ul class="information">' +
+        data.sections
+          .map(
+            (section) =>
+              "<li><b>" +
+              esc(section.name) +
+              '</b> <span class="status ' +
+              (section.filled ? "" : statusReview) +
+              '">' +
+              (section.filled ? "Filled in" : "Missing") +
+              "</span><small>" +
+              esc(section.hint) +
+              "</small></li>",
+          )
+          .join("") +
+        '</ul><div class="foot">' +
+        action(keyClose, "Close") +
+        action(keyInformation, "Check again", cssPrimary) +
+        "</div>",
+    );
+  }
+  async function createInformation() {
+    if (await mutate({ action: actionInformation })) {
+      stamp = "";
+      if (view === viewProjects) page();
+      await information();
+    }
   }
   function context() {
     form(
@@ -147,7 +212,7 @@ const Projects = (() => {
         esc(state.repo) +
         '</h3><label>Markdown paths, one per line<textarea name="paths" placeholder="AGENTS.md&#10;docs/contracts.md">' +
         esc((state.contextFiles || []).join("\n")) +
-        '</textarea></label><p class="muted">The lead and team read these files from this project before each run. Leave blank to discover AGENTS.md, CLAUDE.md, docs/project.md, docs/plan.md, docs/architecture.md, .openet/context.md, CONTEXT.md and README.md. Up to eight files, first 8 KiB of each. A longer file is cut and marked. Keep credentials out of context.</p>' +
+        '</textarea></label><p class="muted">The lead and team read these files from this project before each run. Project information comes first when the project has it. Leave blank to discover AGENTS.md, CLAUDE.md, docs/project.md, docs/plan.md, docs/architecture.md, .openet/context.md, CONTEXT.md and README.md. Up to eight files, first 8 KiB of each. A longer file is cut and marked. Keep credentials out of context.</p>' +
         (state.demo ? '<p class="minor">Demo paths are illustrative. No files are read.</p>' : ""),
       "Save context",
     );
@@ -253,5 +318,5 @@ const Projects = (() => {
       await mutate({ action: actionRouteUpdate, id, body: formElement.elements.body.value });
     };
   }
-  return { page, select, connect, context, handoff, targets, reply };
+  return { page, select, connect, context, information, createInformation, handoff, targets, reply };
 })();
